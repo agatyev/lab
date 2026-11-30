@@ -1,0 +1,5 @@
+- name: Setup vm
+  hosts: all
+  roles:
+    - setup
+    - docker

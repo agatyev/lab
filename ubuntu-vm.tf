@@ -7,20 +7,27 @@ resource "proxmox_download_file" "ubuntu" {
 }
 
 resource "proxmox_virtual_environment_vm" "vm1" {
-  name      = "vm1"
-  node_name = "lab"
+  name          = "vm1"
+  node_name     = "lab"
+  scsi_hardware = "virtio-scsi-single"
 
   disk {
     datastore_id = "local-lvm"
     import_from  = proxmox_download_file.ubuntu.id
     interface    = "scsi0"
     size         = 20
+    iothread     = true
+    discard      = "on"
+    ssd          = true
   }
 
   disk {
     datastore_id = "local-lvm"
     interface    = "scsi1"
     size         = 20
+    iothread     = true
+    discard      = "on"
+    ssd          = true
   }
 
   network_device {
@@ -44,6 +51,62 @@ resource "proxmox_virtual_environment_vm" "vm1" {
     ip_config {
       ipv4 {
         address = "192.168.50.150/24"
+        gateway = "192.168.50.1"
+      }
+    }
+
+    user_account {
+      username = "root"
+      keys     = [trimspace(file("~/.ssh/id_ed25519.pub"))]
+    }
+  }
+}
+
+resource "proxmox_virtual_environment_vm" "vm2" {
+  name          = "vm2"
+  node_name     = "lab"
+  scsi_hardware = "virtio-scsi-single"
+
+  disk {
+    datastore_id = "local-lvm"
+    import_from  = proxmox_download_file.ubuntu.id
+    interface    = "scsi0"
+    size         = 20
+    iothread     = true
+    discard      = "on"
+    ssd          = true
+  }
+
+  disk {
+    datastore_id = "local-lvm"
+    interface    = "scsi1"
+    size         = 20
+    iothread     = true
+    discard      = "on"
+    ssd          = true
+  }
+
+  network_device {
+    bridge = "vmbr0"
+  }
+
+  cpu {
+    cores = 4
+    type  = "host"
+  }
+
+  memory {
+    dedicated = 4096
+  }
+
+  operating_system {
+    type = "l26"
+  }
+
+  initialization {
+    ip_config {
+      ipv4 {
+        address = "192.168.50.151/24"
         gateway = "192.168.50.1"
       }
     }

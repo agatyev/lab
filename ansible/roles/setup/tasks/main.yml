@@ -1,0 +1,18 @@
+---
+- name: Upgrade packages
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: dist
+
+- name: Create filesystem on sdb
+  community.general.filesystem:
+    dev: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+    fstype: ext4
+
+- name: Mount sdb to /data
+  ansible.posix.mount:
+    path: /data
+    src: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+    fstype: ext4
+    opts: defaults,nofail
+    state: mounted
